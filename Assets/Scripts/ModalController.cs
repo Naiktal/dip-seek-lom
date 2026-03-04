@@ -66,8 +66,21 @@ public class ModalController : MonoBehaviour
         if (isAnimating || isModalOpen) return;
         
         // Устанавливаем контент
-        if (modalImage != null && image != null)
-            modalImage.texture = image;
+         if (modalImage != null && image != null)
+         {
+             modalImage.texture = image;
+
+            // Устанавливаем Aspect Ratio для RawImage
+             var fitter = modalImage.GetComponent<AspectRatioFitter>();
+             if (fitter == null)
+                 fitter = modalImage.gameObject.AddComponent<AspectRatioFitter>();
+
+             float aspect = (float)image.width / (float)image.height;
+             fitter.aspectRatio = aspect;
+
+             Debug.Log($"RawImage AspectRatio set to {aspect}, w = {image.width}, h = {image.height}");
+         }
+
     
         if (titleText != null)
             titleText.text = title;
@@ -185,28 +198,6 @@ public class ModalController : MonoBehaviour
             if (keyboard == null)
             {
                 keyboard = Keyboard.current;
-            }
-        }
-    }
-    
-    // Метод для принудительного закрытия (например, при смене локации)
-    public void ForceCloseModal()
-    {
-        if (modalPanel != null)
-        {
-            StopAllCoroutines();
-            modalPanel.SetActive(false);
-            modalRectTransform.localScale = Vector3.zero;
-            if (modalCanvasGroup != null)
-                modalCanvasGroup.alpha = 0;
-            
-            isModalOpen = false;
-            isAnimating = false;
-            
-            // Разблокируем камеру
-            if (cameraController != null)
-            {
-                cameraController.SetCameraEnabled(true);
             }
         }
     }

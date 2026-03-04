@@ -43,8 +43,10 @@ public class PanoramaManager : MonoBehaviour
     public Location[] locations;
 
     [Header("UI")]
-    public Button[] locationButtons;
-    public Button[] yearButtons;
+    public Button[] locationButtons;           // оставляем как есть
+    public RectTransform yearThumbnailContainer; // контейнер для миниатюр годов
+    public GameObject yearThumbnailPrefab;       // префаб кнопки миниатюры
+    public Vector2 thumbnailSize = new Vector2(30, 30);
 
     [Header("Modal Controller")]
     public ModalController modalController;
@@ -54,105 +56,37 @@ public class PanoramaManager : MonoBehaviour
     void Start()
     {
         RenderSettings.skybox = skyboxMaterial;
-        SetLocation(0);
+
+        // Настраиваем кнопки локаций
+        SetupLocationButtons();
+
+        SetLocation(0); // показываем первую локацию
     }
 
-    void UpdateYearButtons()
+    private void SetupLocationButtons()
     {
-        if (yearButtons == null)
-        {
-            Debug.LogError("yearButtons array is null!");
-            return;
-        }
+        if (locationButtons == null) return;
 
-        if (currentLocation == null)
+        for (int i = 0; i < locationButtons.Length; i++)
         {
-            Debug.LogError("currentLocation is null!");
-            return;
-        }
-
-        if (currentLocation.years == null)
-        {
-            currentLocation.years = new YearInfo[0];
-        }
-
-        for (int i = 0; i < yearButtons.Length; i++)
-        {
-            if (yearButtons[i] == null) continue;
-
-            if (i < currentLocation.years.Length)
+            int index = i;
+            if (locationButtons[i] != null)
             {
-                yearButtons[i].gameObject.SetActive(true);
-                
-                // Устанавливаем текст кнопки
-                TMP_Text t = yearButtons[i].GetComponentInChildren<TMP_Text>();
-                if (t != null && currentLocation.years[i] != null)
-                {
-                    t.text = currentLocation.years[i].year.ToString();
-                }
-                
-                // Настраиваем обработчик
-                int index = i;
-                yearButtons[i].onClick.RemoveAllListeners();
-                yearButtons[i].onClick.AddListener(() => OpenYearModal(index));
-            }
-            else
-            {
-                yearButtons[i].gameObject.SetActive(false);
+                locationButtons[i].onClick.RemoveAllListeners();
+                locationButtons[i].onClick.AddListener(() => SetLocation(index));
             }
         }
-    }
-
-    void OpenYearModal(int index)
-    {
-        // Проверяем, не открыто ли уже окно
-        if (modalController != null && modalController.IsModalOpen)
-        {
-            Debug.Log("Modal is already open!");
-            return;
-        }
-
-        // Проверяем, есть ли информация для этого года
-        if (currentLocation == null || 
-            currentLocation.years == null || 
-            index >= currentLocation.years.Length ||
-            currentLocation.years[index] == null ||
-            currentLocation.years[index].modalContent == null ||
-            modalController == null)
-        {
-            Debug.Log($"No modal content for year button {index}");
-            return;
-        }
-
-        var modalContent = currentLocation.years[index].modalContent;
-        
-        // Открываем модальное окно
-        modalController.ShowModal(
-            modalContent.image,
-            modalContent.title,
-            modalContent.text
-        );
     }
 
     public void SetLocation(int index)
     {
         if (index < 0 || index >= locations.Length) return;
 
-        // Закрываем модальное окно при смене локации
-        if (modalController != null && modalController.IsModalOpen)
-        {
-            modalController.ForceCloseModal();
-        }
-
         currentLocation = locations[index];
-        
-        if (currentLocation == null)
-        {
-            Debug.LogError("Selected location is null!");
-            return;
-        }
 
-        // Устанавливаем базовые текстуры панорамы
+        if (currentLocation == null) return;
+
+        // Устанавливаем текстуры панорамы
         if (skyboxMaterial != null)
         {
             SetTextureSafe("_FrontTex", currentLocation.front);
@@ -163,19 +97,90 @@ public class PanoramaManager : MonoBehaviour
             SetTextureSafe("_DownTex", currentLocation.down);
         }
 
-        UpdateYearButtons();
-        
-        // Обновляем глобальное освещение
+        UpdateYearThumbnails();
         DynamicGI.UpdateEnvironment();
-            
         RenderSettings.skybox = skyboxMaterial;
     }
+
 
     private void SetTextureSafe(string property, Texture2D texture)
     {
         if (skyboxMaterial != null)
-        {
             skyboxMaterial.SetTexture(property, texture);
+    }
+
+    private void UpdateYearThumbnails()
+    {
+        // очищаем контейнер
+        foreach (Transform child in yearThumbnailContainer)
+            Destroy(child.gameObject);
+
+        if (currentLocation == null || currentLocation.years == null) return;
+
+        for (int i = 0; i < currentLocation.years.Length; i++)
+        {
+            var yearInfo = currentLocation.years[i];
+            if (yearInfo == null) continue;
+
+            GameObject buttonGO = Instantiate(yearThumbnailPrefab, yearThumbnailContainer);
+            buttonGO.GetComponent<RectTransform>().sizeDelta = thumbnailSize;
+
+            // Устанавливаем текст года
+            TMP_Text t = buttonGO.GetComponentInChildren<TMP_Text>();
+            if (t != null) t.text = yearInfo.year.ToString();
+
+            // Создаем миниатюру из большого изображения
+            RawImage img = buttonGO.GetComponentInChildren<RawImage>();
+            if (img != null && yearInfo.modalContent?.image != null)
+            {
+                img.texture = CreateThumbnail(yearInfo.modalContent.image, (int)thumbnailSize.x, (int)thumbnailSize.y);
+            }
+
+            // Настраиваем клик
+            int index = i;
+            Button btn = buttonGO.GetComponent<Button>();
+            if (btn != null)
+                btn.onClick.AddListener(() => OpenYearModal(index));
         }
+    }
+
+    private Texture2D CreateThumbnail(Texture2D source, int width, int height)
+    {
+        if (source == null) return null;
+
+        float sourceAspect = (float)source.width / source.height;
+        float targetAspect = (float)width / height;
+
+        int cropWidth = source.width;
+        int cropHeight = source.height;
+
+        if (sourceAspect > targetAspect)
+            cropWidth = Mathf.RoundToInt(source.height * targetAspect);
+        else
+            cropHeight = Mathf.RoundToInt(source.width / targetAspect);
+
+        int x = (source.width - cropWidth) / 2;
+        int y = (source.height - cropHeight) / 2;
+
+        Color[] pixels = source.GetPixels(x, y, cropWidth, cropHeight);
+        Texture2D tex = new Texture2D(cropWidth, cropHeight);
+        tex.SetPixels(pixels);
+        tex.Apply();
+
+        // Масштабируем до нужного размера
+        TextureScale.Bilinear(tex, width, height);
+
+        return tex;
+    }
+
+    private void OpenYearModal(int index)
+    {
+        if (modalController == null || currentLocation == null || currentLocation.years == null) return;
+        if (index >= currentLocation.years.Length) return;
+
+        var content = currentLocation.years[index].modalContent;
+        if (content == null) return;
+
+        modalController.ShowModal(content.image, content.title, content.text);
     }
 }
