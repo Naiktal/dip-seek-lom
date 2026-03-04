@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BackTex:
-        m_Texture: {fileID: 2800000, guid: d5a8b54ed636c584fa47491485a0a026, type: 3}
+        m_Texture: {fileID: 2800000, guid: e8ce1f512cdc1bc4f87df4d8de57ca52, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap:
@@ -49,7 +49,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DownTex:
-        m_Texture: {fileID: 2800000, guid: 6e375a3a04882c548a3aabec2080bb3f, type: 3}
+        m_Texture: {fileID: 2800000, guid: 1ea56a21ba0f313449b8fea6120485a1, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
@@ -57,11 +57,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _FrontTex:
-        m_Texture: {fileID: 2800000, guid: b89836f156cdd7a4c8d185794ec4631e, type: 3}
+        m_Texture: {fileID: 2800000, guid: 04ebef814667f26459656f7b08dcea82, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LeftTex:
-        m_Texture: {fileID: 2800000, guid: 7d16b3729611ea54f9f0f4872ca8d9b0, type: 3}
+        m_Texture: {fileID: 2800000, guid: e307e8bfc556d074f817faf187de3c00, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -81,7 +81,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _RightTex:
-        m_Texture: {fileID: 2800000, guid: 5108c0f86f87c09468ea3bf67eb1d93b, type: 3}
+        m_Texture: {fileID: 2800000, guid: d33341c6c0eef09478a0641775aa0a5c, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SpecGlossMap:
@@ -89,7 +89,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _UpTex:
-        m_Texture: {fileID: 2800000, guid: fbffbee6ea1f48a4a8d8846ac7d86242, type: 3}
+        m_Texture: {fileID: 2800000, guid: 249defa4abf95c14dadea891e17efb3a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
